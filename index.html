@@ -38,36 +38,52 @@ h2{font:700 clamp(16px,4vw,22px) Georgia,serif;margin:10px 0}
 .tc{position:fixed;bottom:calc(10px + env(safe-area-inset-bottom,0px));left:10px;right:10px;display:none;justify-content:space-between;z-index:10}
 .tc button{width:72px;height:72px;border-radius:50%;border:3px solid #fff8;background:#0008;color:#fff;font-size:26px;margin:0 4px}
 @media (pointer:coarse){.tc{display:flex}}
+.it{display:block;text-align:left;background:#fff8e4;border:3px solid #8a5a12;border-radius:10px;padding:8px;font:inherit;font-size:.82rem;cursor:pointer;color:var(--ink)}
+.it.own{background:#c9f0c0}
+#shop{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+input{font:inherit;padding:8px;border-radius:8px;border:2px solid #8a5a12;text-align:center;width:70%;max-width:260px}
+table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{padding:3px 6px;border-bottom:1px solid #0002}tr.me{background:#ffe08a;font-weight:800}
+.sm{padding:6px 14px;font-size:.9rem;margin:6px 4px 0}
 </style>
 </head>
 <body>
 <div id="g">
 <canvas id="c" width="800" height="400"></canvas>
-<div id="hud"><span>PUNTOS: <b id="sc">0</b></span><span id="lv">❤️❤️❤️</span><span>RÉCORD: <b id="bs">0</b></span></div>
+<div id="hud"><span>PUNTOS: <b id="sc">0</b></span><span id="lv">❤️❤️❤️</span><span>⏱ <b id="tmr">0:00</b> · PREG <b id="pg">0</b>/<b id="tt">18</b></span><span>RÉCORD: <b id="bs">0</b></span></div>
 <div id="banner"></div>
 </div>
-<div class="tc"><div><button id="bl">◀</button><button id="br">▶</button></div><div><button id="bj">⤒</button></div></div>
+<div class="tc"><div><button id="bl">◀</button><button id="br">▶</button></div><div><button id="bf">⚔</button><button id="bj">⤒</button></div></div>
 
 <div class="ov" id="start"><div class="card">
 <h1>LA ODISEA DE ATENAS</h1>
 <p class="sub">Sobrevive. Responde. Conviértete en leyenda.</p>
-<p><b>Cómo jugar:</b> corre por la Antigua Grecia y salta los peligros. Si chocas con uno, deberás responder una pregunta: acierta para seguir; fallar o quedarte sin tiempo cuesta una vida. Tienes 3.</p>
-<p><b>Controles:</b> A / D o ← → para moverte · Espacio para saltar · Teclas 1–4 para responder · En celular, usa los botones.</p>
-<p>RÉCORD: <b id="sb">0</b></p>
+<p>Cruza las 12 casas del zodiaco, responde todas las preguntas y vence a 3 jefes. ¡Mientras más rápido, mejor ranking!</p>
+<input id="nm" maxlength="12" placeholder="Tu nombre de héroe">
+<p>🪙 DRACMAS: <b id="dr">0</b> · RÉCORD: <b id="sb">0</b></p>
+<h2>Herrería de Hefesto</h2><div id="shop"></div>
 <button class="btn" id="play">JUGAR</button>
+<h2>Ranking</h2><div id="rk1"></div>
+<p><b>Controles:</b> A / D o ← → mover · Espacio saltar · F o ⚔ espada · Teclas 1–4 responder. Si chocas con un peligro, respondes una pregunta: fallar cuesta una vida (tienes 3). Salta sobre la cabeza de los jefes para dañarlos. Cada cierto tramo aparece una Puerta del Oráculo (arco dorado con ?) que no se puede saltar y siempre lanza una pregunta.</p>
 </div></div>
 
 <div class="ov hide" id="q"><div class="card">
 <div class="qh"><span>PUNTOS: <b id="qs">0</b></span><span id="ql"></span><span>RACHA: <b id="qr">0</b></span></div>
 <div class="tm"><i id="tb"></i></div>
-<h2 id="qt"></h2><div id="qo"></div>
+<h2 id="qt"></h2><button class="btn sm hide" id="orc">🔮 Oráculo (<b id="oc">2</b>)</button><div id="qo"></div>
 </div></div>
 
 <div class="ov hide" id="over"><div class="card">
 <h1>GAME OVER</h1>
 <p>Puntuación final: <b id="os">0</b></p>
 <p>RÉCORD: <b id="ob">0</b></p>
-<button class="btn" id="again">JUGAR DE NUEVO</button>
+<button class="btn" id="again">JUGAR DE NUEVO</button> <button class="btn sm" id="lb1">LOBBY</button>
+</div></div>
+<div class="ov hide" id="win"><div class="card">
+<h1>¡LEYENDA DE ATENAS!</h1>
+<p>Cruzaste las 12 casas 🏛️</p>
+<p>⏱ Tiempo: <b id="wt"></b> · Puntos: <b id="ws"></b></p>
+<h2>Ranking · los más rápidos</h2><div id="wr"></div>
+<button class="btn" id="again2">JUGAR DE NUEVO</button> <button class="btn sm" id="lb2">LOBBY</button>
 </div></div>
 <div id="fb"></div>
 
@@ -79,18 +95,27 @@ h2{font:700 clamp(16px,4vw,22px) Georgia,serif;margin:10px 0}
    porque no venían en el material original; cámbialas si quieres.
    ============================================================ */
 const preguntas = [
- {pregunta:"Completa la oración: Las ________ eran ciudades-estado independientes de la antigua Grecia.",opciones:["Polis","Provincias","Dinastías","Repúblicas"],correcta:0},
+ // --- Navarrete ---
+ {pregunta:"¿Qué consecuencia tuvo la independencia política de las polis en la antigua Grecia?",opciones:["Impidió el desarrollo de actividades comerciales.","Favoreció la aparición de diferentes formas de gobierno.","Unificó todo el territorio bajo un solo rey.","Eliminó las diferencias culturales entre ciudades."],correcta:1},
+ {pregunta:"Verdadero o falso: La geografía montañosa de Grecia favoreció que sus comunidades se desarrollaran de manera independiente, formando distintas ciudades-Estado.",opciones:["Verdadero","Falso"],correcta:0},
+ {pregunta:"Completa: Las colonias griegas, aunque se establecían lejos de su ciudad de origen, mantenían vínculos __________ y __________ con la metrópoli.",opciones:["culturales y comerciales","políticos y militares","fiscales y legales","territoriales y reales"],correcta:0}, // opciones incorrectas añadidas
+ {pregunta:"Si dos polis griegas tenían gobiernos diferentes, pero compartían la misma lengua y creencias religiosas, ¿qué demuestra esto?",opciones:["Que pertenecían a civilizaciones distintas.","Que Grecia tenía una unidad cultural, pero no política.","Que todas las polis tenían las mismas leyes.","Que existía un gobierno central que las controlaba."],correcta:1},
+ {pregunta:"¿Qué nombre recibían los habitantes de una ciudad-Estado griega?",opciones:["Ciudadanos.","Faraones.","Gladiadores.","Emperadores."],correcta:0},
+ {pregunta:"Verdadero o falso: La ubicación de Grecia favoreció el contacto con otras civilizaciones mediante el comercio marítimo.",opciones:["Verdadero","Falso"],correcta:0},
+ // --- Lasluisa ---
+ {pregunta:"Completa la oración: Las __________ eran ciudades-Estado independientes de la antigua Grecia.",opciones:["Polis","Provincias","Dinastías","Repúblicas"],correcta:0},
  {pregunta:"¿Cuál fue una característica de las polis griegas?",opciones:["Todas estaban gobernadas por un único rey.","Cada una tenía su propio gobierno y organización.","Todas dependían directamente de Egipto.","No tenían territorio propio."],correcta:1},
  {pregunta:"Verdadero o falso: Las colonizaciones griegas permitieron a los griegos establecer nuevos asentamientos fuera de su territorio original.",opciones:["Verdadero","Falso"],correcta:0},
  {pregunta:"¿Cuál fue una de las razones que impulsó las colonizaciones griegas?",opciones:["La búsqueda de nuevas tierras y recursos.","La desaparición de las polis.","La conquista de Roma.","La creación del Imperio persa."],correcta:0},
- {pregunta:"¿Qué consecuencia tuvo la independencia política de las polis en la antigua Grecia?",opciones:["Impidió el desarrollo de actividades comerciales.","Favoreció la aparición de diferentes formas de gobierno.","Unificó todo el territorio bajo un solo rey.","Eliminó las diferencias culturales entre ciudades."],correcta:1},
- {pregunta:"Verdadero o falso: La geografía montañosa de Grecia favoreció que sus comunidades se desarrollaran de manera independiente, formando distintas ciudades-Estado.",opciones:["Verdadero","Falso"],correcta:0},
- {pregunta:"Completa: Las colonias griegas, aunque se establecían lejos de su ciudad de origen, mantenían vínculos __________ y __________ con la metrópoli.",opciones:["culturales y comerciales","políticos y militares","fiscales y legales","territoriales y reales"],correcta:0},
- {pregunta:"Si dos polis griegas tenían gobiernos diferentes, pero compartían la misma lengua y creencias religiosas, ¿qué demuestra esto?",opciones:["Que pertenecían a civilizaciones distintas.","Que Grecia tenía unidad cultural, pero no política.","Que todas las polis tenían las mismas leyes.","Que existía un gobierno central que las controlaba."],correcta:1},
+ {pregunta:"¿Qué actividad económica fue importante para los antiguos griegos gracias a su ubicación geográfica?",opciones:["El comercio marítimo.","La minería de petróleo.","La industria automotriz.","La producción de maquinaria."],correcta:0},
+ {pregunta:"Completa: El conjunto de ciudades-Estado independientes de Grecia se caracterizaba por su diversidad __________ y política.",opciones:["cultural","industrial","petrolera","automotriz"],correcta:0}, // opciones incorrectas añadidas
+ // --- Chávez ---
  {pregunta:"¿Cuál fue una de las principales características geográficas de la antigua Grecia?",opciones:["Grandes llanuras y extensos desiertos.","Territorio montañoso y numerosas islas.","Selvas tropicales y ríos caudalosos.","Grandes bosques y zonas polares."],correcta:1},
  {pregunta:"Verdadero o falso: La civilización griega se desarrolló principalmente alrededor del mar Mediterráneo y el mar Egeo.",opciones:["Verdadero","Falso"],correcta:0},
- {pregunta:"Completa: Las polis eran ciudades-Estado que tenían su propio gobierno, leyes y ________.",opciones:["territorios","desiertos","emperadores","océanos"],correcta:0},
- {pregunta:"¿Qué permitió la colonización griega?",opciones:["Expandir el comercio y establecer nuevos asentamientos.","Eliminar todas las ciudades-Estado.","Unificar Grecia bajo un solo gobierno.","Terminar con la navegación marítima."],correcta:0}
+ {pregunta:"Completa: Las polis eran ciudades-Estado que tenían su propio gobierno, leyes y __________.",opciones:["Terrenos.","Un solo rey para toda Grecia.","Dependencia política de Egipto.","Ausencia de organización."],correcta:0},
+ {pregunta:"¿Qué permitió la colonización griega?",opciones:["Expandir el comercio y establecer nuevos asentamientos.","Eliminar todas las ciudades-Estado.","Unificar Grecia bajo un solo gobierno.","Terminar con la navegación marítima."],correcta:0},
+ {pregunta:"¿Qué elemento ayudó a conectar las diferentes regiones de la antigua Grecia?",opciones:["El mar Egeo.","El desierto del Sahara.","El río Nilo.","El océano Índico."],correcta:0},
+ {pregunta:"Verdadero o falso: Las características del territorio griego influyeron en la organización independiente de sus comunidades.",opciones:["Verdadero","Falso"],correcta:0}
 ];
 /* ================== FIN DE LAS PREGUNTAS ================== */
 
@@ -98,6 +123,9 @@ const C=document.getElementById('c'),X=C.getContext('2d'),W=800,H=400,GY=340,PX=
 let st='menu',dist=0,score=0,lives=3,streak=0,best=0,obs=[],parts=[],py=GY,vy=0,nextX=700,keys={},bag=[],shake=0,flash=0,fade=0,scn=-1,inv=0,qT=0,qMax=10,opts=[],curObs=null,frame=0;
 try{best=+localStorage.getItem('odisea-record')||0}catch(e){}
 const LV=()=>Math.min(10,Math.floor(score/500));
+let answered=0,tm=0,boss=null,bossN=0,shield=0,orc=0,sw=0,swCd=0,lastQ=0,sv={d:0,own:{}};
+try{sv=Object.assign(sv,JSON.parse(localStorage.getItem('odisea-save')||'{}'))}catch(e){}
+const HI=()=>Math.min(11,Math.floor(answered*12/Math.max(1,preguntas.length)));
 
 /* ---------- Sonido (Web Audio) ---------- */
 let AC;
@@ -106,7 +134,7 @@ const seq=(a,d,ty,v)=>a.forEach((f,i)=>setTimeout(()=>tone(f,d,ty,v),i*d*700));
 const sfx={jump:()=>tone(300,.16,'square',.06,700),ok:()=>seq([523,784],.18),bad:()=>tone(220,.3,'sawtooth',.09,90),hurt:()=>tone(120,.45,'triangle',.18,45),streak:()=>seq([523,659,784,1047],.2),over:()=>seq([400,330,260,180],.4,'triangle',.12)};
 
 /* ---------- Escenarios ---------- */
-const SC=[{n:'Ágora de Atenas',a:'#7ec8f2',b:'#fdf0c8',g:'#d9b873'},{n:'Camino hacia el templo',a:'#f6a86b',b:'#ffe9a8',g:'#c9a063'},{n:'Bosque mediterráneo',a:'#8fd3a8',b:'#eaf7c9',g:'#7fa856'},{n:'Ruinas de un templo',a:'#9a8fc7',b:'#f2c6c0',g:'#a89a86'},{n:'Costa del mar Egeo',a:'#4fb3e8',b:'#d8f4ff',g:'#e8d29a'}];
+const HOUSES=[{n:'Aries',z:'♈',a:'#ff8a5c',b:'#ffe1b0',g:'#c98a5a'},{n:'Tauro',z:'♉',a:'#7fcf7a',b:'#f0ffc9',g:'#7fa856'},{n:'Géminis',z:'♊',a:'#ffd95e',b:'#fff6c4',g:'#d9c070'},{n:'Cáncer',z:'♋',a:'#8fb8d8',b:'#e6f2ff',g:'#9aa8b8'},{n:'Leo',z:'♌',a:'#f5a623',b:'#ffeaa0',g:'#d9a640'},{n:'Virgo',z:'♍',a:'#e8a0c8',b:'#fdeaf3',g:'#b8a08a'},{n:'Libra',z:'♎',a:'#5fc9c0',b:'#dffaf6',g:'#8fb59a'},{n:'Escorpio',z:'♏',a:'#a8324a',b:'#f2a99a',g:'#8a5a52'},{n:'Sagitario',z:'♐',a:'#8a6ad8',b:'#e6d9ff',g:'#a090b8'},{n:'Capricornio',z:'♑',a:'#6d7a8a',b:'#d5dbe3',g:'#8a8f98'},{n:'Acuario',z:'♒',a:'#4fb3e8',b:'#d8f4ff',g:'#9ad0d8'},{n:'Piscis',z:'♓',a:'#6a78e0',b:'#d9defc',g:'#9aa0d8'}];
 const T=[{n:'roca',w:36,h:30},{n:'col',w:30,h:56},{n:'trampa',w:44,h:16},{n:'minotauro',w:40,h:56,sp:.8,em:'🐂'},{n:'serpiente',w:36,h:22,sp:1.4,em:'🐍'},{n:'arpia',w:36,h:30,sp:1.1,fy:-85,em:'🦅'},{n:'cíclope',w:48,h:64,sp:.6,em:'👹'}];
 
 /* ---------- Dibujo ---------- */
@@ -135,16 +163,27 @@ function hero(){if(inv>0&&frame%8<4)return;const x=PX,y=py,r=Math.sin(dist/7)*(p
 function dObs(o){const t=o.t,sx=o.x-dist,y=o.y;
  if(t.n=='roca'){X.fillStyle='#8a8f98';X.beginPath();X.ellipse(sx+18,y-14,19,15,0,0,7);X.fill();X.fillStyle='#a9aeb7';X.beginPath();X.ellipse(sx+12,y-19,8,5,0,0,7);X.fill()}
  else if(t.n=='col'){X.fillStyle='#e9dcc0';X.beginPath();X.moveTo(sx,y);X.lineTo(sx,y-56);X.lineTo(sx+10,y-46);X.lineTo(sx+18,y-58);X.lineTo(sx+30,y-44);X.lineTo(sx+30,y);X.fill();X.fillStyle='#c9b88f';X.fillRect(sx+8,y-40,2,40)}
+ else if(t.n=='puerta'){col(sx,y,110);col(sx+30,y,110);X.fillStyle='rgba(255,224,102,.5)';X.fillRect(sx+14,y-110,16,110);X.fillStyle='#e0a526';X.fillRect(sx-4,y-122,52,10);X.fillStyle='#fff';X.font='bold 26px serif';X.fillText('?',sx+14,y-60)}
  else if(t.n=='trampa'){X.fillStyle='#6d7078';for(let i=0;i<4;i++){X.beginPath();X.moveTo(sx+i*11,y);X.lineTo(sx+i*11+5.5,y-16);X.lineTo(sx+i*11+11,y);X.fill()}}
  else{X.font=(t.h+8)+'px serif';X.fillText(t.em,sx,y)}}
+const GATE={n:'puerta',w:44,h:130,gate:1};
+[[3,['🐏','🔥']],[2,['🐂','🌾']],[0,['🎭','🏛️']],[4,['🦀','🐚']],[1,['🦁','👑']],[2,['🌾','🌸']],[0,['⚖️','🏛️']],[3,['🦂','🌵']],[2,['🏹','🐎']],[3,['🐐','⛰️']],[4,['🏺','💧']],[4,['🐟','🐠']]].forEach((x,i)=>{HOUSES[i].d=x[0];HOUSES[i].e=x[1]});
+function athena(){const x=610,y=GY-20;X.save();X.fillStyle='rgba(255,240,180,.28)';X.beginPath();X.arc(x,y-110,115,0,7);X.fill();X.globalAlpha=.85;X.fillStyle='#cfd8e6';
+ X.fillRect(x-34,y-18,68,18);X.fillRect(x-26,y-34,52,16);
+ X.beginPath();X.moveTo(x-18,y-34);X.lineTo(x-24,y-110);X.lineTo(x-10,y-150);X.lineTo(x+10,y-150);X.lineTo(x+24,y-110);X.lineTo(x+18,y-34);X.fill();
+ X.beginPath();X.arc(x,y-162,12,0,7);X.fill();
+ X.fillStyle='#b8c4d6';X.beginPath();X.moveTo(x-14,y-166);X.lineTo(x,y-190);X.lineTo(x+14,y-166);X.fill();
+ X.fillRect(x+34,y-190,4,160);X.beginPath();X.moveTo(x+36,y-206);X.lineTo(x+31,y-190);X.lineTo(x+41,y-190);X.fill();
+ X.fillStyle='#cfd8e6';X.beginPath();X.arc(x-30,y-100,20,0,7);X.fill();X.fillStyle='#8895ac';X.beginPath();X.arc(x-30,y-100,9,0,7);X.fill();X.restore()}
+function houseProps(s){if(s.n=='Piscis')athena();rep(240,.6,(x,n)=>{const f=s.n=='Piscis'&&md(n,2)==0;X.font='44px serif';X.fillText(s.e[md(n,2)],x+md(n*71,60),f?GY-30+Math.sin(frame/20+n)*6:GY-6)})}
 function draw(){
- const si=md(Math.floor(dist/2500),5),s=SC[si];
+ const hi=HI(),s=HOUSES[hi],si=s.d;
  X.save();if(shake>.5){X.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);shake*=.9}
  const g=X.createLinearGradient(0,0,0,GY);g.addColorStop(0,s.a);g.addColorStop(1,s.b);X.fillStyle=g;X.fillRect(-20,-20,W+40,H+40);
  X.fillStyle='#fff7c2';X.beginPath();X.arc(640,80,34,0,7);X.fill();
- decor(si);
+ decor(si);houseProps(s);
  X.fillStyle=s.g;X.fillRect(0,GY,W,H-GY);X.fillStyle='#b3822a';rep(40,1,x=>X.fillRect(x,GY,22,6));X.fillStyle='rgba(0,0,0,.12)';rep(70,1,x=>X.fillRect(x,GY+18,34,5));
- props();obs.forEach(dObs);hero();
+ props();obs.forEach(dObs);hero();dBoss();
  parts.forEach(p=>{X.globalAlpha=Math.max(0,p.l/40);X.fillStyle=p.c;X.fillRect(p.x,p.y,p.s,p.s)});X.globalAlpha=1;
  if(fade>0){X.fillStyle='rgba(0,0,0,'+fade*.8+')';X.fillRect(-20,-20,W+40,H+40);fade-=.03}
  if(flash>0){X.fillStyle='rgba(220,40,40,'+flash*.5+')';X.fillRect(-20,-20,W+40,H+40);flash-=.04}
@@ -152,54 +191,104 @@ function draw(){
 function burst(x,y,c,n){for(let i=0;i<n;i++)parts.push({x,y,vx:(Math.random()-.5)*7,vy:-Math.random()*7,c,s:3+Math.random()*4,l:40})}
 
 /* ---------- Lógica ---------- */
-function hud(){const sc=Math.floor(score);$('sc').textContent=sc;$('qs').textContent=sc;$('qr').textContent=streak;$('bs').textContent=best;$('lv').textContent='❤️'.repeat(lives)+'🖤'.repeat(3-lives);$('ql').textContent=$('lv').textContent}
+function hud(){const sc=Math.floor(score);$('sc').textContent=sc;$('qs').textContent=sc;$('qr').textContent=streak;$('bs').textContent=best;$('lv').textContent='❤️'.repeat(Math.max(0,lives))+'🖤'.repeat(Math.max(0,3-lives))+(shield?' 🛡️':'');$('ql').textContent=$('lv').textContent;$('tmr').textContent=fmt(tm);$('pg').textContent=answered;$('tt').textContent=preguntas.length}
 function anim(el,cls){el.classList.remove('on');void el.offsetWidth;el.classList.add('on')}
-function start(){dist=0;score=0;lives=3;streak=0;obs=[];parts=[];py=GY;vy=0;nextX=700;inv=0;scn=-1;st='play';$('start').classList.add('hide');$('over').classList.add('hide');$('q').classList.add('hide');hud()}
+function start(){try{localStorage.setItem('odisea-name',$('nm').value)}catch(e){}
+ dist=0;score=0;lives=3;streak=0;obs=[];parts=[];py=GY;vy=0;nextX=700;inv=0;scn=-1;answered=0;tm=0;boss=null;bossN=0;bag=[];shield=sv.own.escudo?1:0;orc=sv.own.oraculo?2:0;sw=0;swCd=0;lastQ=0;
+ st='play';['start','over','win','q'].forEach(i=>$(i).classList.add('hide'));hud()}
 function spawn(){const l=LV(),pool=T.slice(0,l<1?4:Math.min(7,4+l)),t=pool[Math.floor(Math.random()*pool.length)];obs.push({x:nextX,t,y:GY+(t.fy||0)});nextX+=Math.max(330,620-l*28)+Math.random()*220}
 function update(dt){
  const l=LV(),v=(2.6+l*.35)*(keys.r?1.6:keys.l?.45:1);dist+=v*dt;score+=v*dt/14;if(inv>0)inv-=dt;
- const si=md(Math.floor(dist/2500),5);if(si!=scn){if(scn>=0){$('banner').textContent=SC[si].n;anim($('banner'));fade=1}scn=si}
+ const hi=HI();if(hi!=scn){$('banner').textContent='Casa de '+HOUSES[hi].n;anim($('banner'));if(scn>=0)fade=1;scn=hi}
  if(keys.j&&py>=GY){vy=-12.5;sfx.jump();burst(PX,GY,'#d9b873',6)}
  py+=vy*dt;vy+=.62*dt;if(py>=GY){py=GY;vy=0}
+ if(!obs.some(o=>o.t.gate)&&dist-lastQ>1500){obs.push({x:dist+W+150,t:GATE,y:GY});nextX=Math.max(nextX,dist+W+550)}
  while(nextX<dist+W+120)spawn();
  for(const o of obs){if(o.t.sp)o.x-=o.t.sp*(1+l*.12)*dt;if(o.t.fy)o.y=GY+o.t.fy+Math.sin(frame/25+o.x)*10}
  obs=obs.filter(o=>o.x>dist-120);
- if(inv<=0)for(const o of obs){const sx=o.x-dist;if(sx<PX+10&&sx+o.t.w>PX-10&&py>o.y-o.t.h+4&&py-48<o.y-4){ask(o);break}}
+ if(inv<=0)for(const o of obs){const sx=o.x-dist;if(sx<PX+10&&sx+o.t.w>PX-10&&(o.t.gate||(py>o.y-o.t.h+4&&py-48<o.y-4))){ask(o);break}}
  hud()}
+const fmt=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
+const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const persist=()=>{try{localStorage.setItem('odisea-save',JSON.stringify(sv))}catch(e){}};
+const gain=n=>{sv.d+=n;persist()};
+const ITEMS=[{k:'espada',e:'⚔️',n:'Espada de bronce',d:'Corta obstáculos (F / ⚔) y hiere x2 a los jefes',p:40},{k:'escudo',e:'🛡️',n:'Escudo de Atenea',d:'Bloquea el primer golpe o error de cada partida',p:60},{k:'sandalias',e:'👟',n:'Sandalias de Hermes',d:'+5 segundos para responder',p:50},{k:'oraculo',e:'🔮',n:'Amuleto del Oráculo',d:'Quita 2 opciones incorrectas (2 usos por partida)',p:80}];
+function shop(){$('dr').textContent=sv.d;const box=$('shop');box.innerHTML='';ITEMS.forEach(it=>{const b=document.createElement('button');b.className='it'+(sv.own[it.k]?' own':'');b.innerHTML=it.e+' <b>'+it.n+'</b><br><small>'+it.d+'</small><br>'+(sv.own[it.k]?'✔ EQUIPADO':'🪙 '+it.p);b.onclick=()=>{if(sv.own[it.k])return;if(sv.d>=it.p){sv.d-=it.p;sv.own[it.k]=1;persist();sfx.ok();shop()}else sfx.bad()};box.appendChild(b)})}
+function ranks(){try{return JSON.parse(localStorage.getItem('odisea-rank')||'[]')}catch(e){return[]}}
+function rk(hl){const r=ranks();return r.length?'<table><tr><th>#</th><th>Héroe</th><th>Tiempo</th><th>Pts</th></tr>'+r.map((e,i)=>'<tr'+(e.id==hl?' class="me"':'')+'><td>'+(i+1)+'</td><td>'+esc(e.n)+'</td><td>'+fmt(e.t)+'</td><td>'+e.s+'</td></tr>').join('')+'</table>':'<p>Aún no hay tiempos. ¡Sé el primero!</p>'}
+function lobby(){st='menu';['over','win','q'].forEach(i=>$(i).classList.add('hide'));$('start').classList.remove('hide');shop();$('rk1').innerHTML=rk();$('sb').textContent=best}
+function rec(){const v=Math.floor(score);if(v>best){best=v;try{localStorage.setItem('odisea-record',best)}catch(e){}}$('sb').textContent=best}
+function hurt(){streak=0;if(shield){shield=0;burst(PX,GY-30,'#6ab7ff',30);sfx.ok();inv=60;hud();return false}
+ lives--;sfx.bad();sfx.hurt();shake=22;flash=1;inv=90;burst(PX,GY-30,'#ff5a4a',30);$('lv').classList.remove('hit');void $('lv').offsetWidth;$('lv').classList.add('hit');hud();return true}
 function ask(o){
  if(!preguntas.length){obs=obs.filter(x=>x!=o);return}
- st='q';curObs=o;if(!bag.length)bag=preguntas.map((_,i)=>i).sort(()=>Math.random()-.5);
+ st='q';curObs=o;lastQ=dist;if(!bag.length)bag=preguntas.map((_,i)=>i).sort(()=>Math.random()-.5);
  const q=preguntas[bag.pop()];opts=q.opciones.map((t,i)=>({t,c:i==q.correcta}));if(opts.length>2)opts.sort(()=>Math.random()-.5);
  $('qt').textContent=q.pregunta;const box=$('qo');box.innerHTML='';
  opts.forEach((p,i)=>{const b=document.createElement('button');b.className='op';b.textContent=String.fromCharCode(65+i)+') '+p.t;b.onclick=()=>answer(i);box.appendChild(b)});
- qMax=qT=Math.max(6,16-LV()*1.2);$('q').classList.remove('hide');hud()}
+ qMax=qT=Math.max(6,16-LV()*1.2)+(sv.own.sandalias?5:0);
+ $('orc').classList.toggle('hide',!(sv.own.oraculo&&orc>0&&opts.length>2));$('oc').textContent=orc;
+ $('q').classList.remove('hide');hud()}
 function answer(i){
  if(st!='q')return;st='fb';$('q').classList.add('hide');
- const ok=i>=0&&opts[i].c,fb=$('fb');const ox=curObs.o||(curObs.x-dist);
- obs=obs.filter(x=>x!=curObs);inv=90;
- if(ok){streak++;const b=streak>1?25*Math.min(streak-1,8):0;score+=100+b;sfx.ok();if(streak>=3)sfx.streak();burst(PX+40,GY-40,'#ffd24a',30);fb.className='ok';fb.innerHTML='¡CORRECTO!<small>+'+(100+b)+(b?' (racha x'+streak+')':'')+'</small>'}
- else{streak=0;lives--;sfx.bad();sfx.hurt();shake=22;flash=1;burst(PX,GY-30,'#ff5a4a',30);$('lv').classList.remove('hit');void $('lv').offsetWidth;$('lv').classList.add('hit');fb.className='no';fb.innerHTML=i<0?'¡TIEMPO AGOTADO!':'¡INCORRECTO!'}
+ const ok=i>=0&&opts[i].c,fb=$('fb');obs=obs.filter(x=>x!=curObs);inv=90;answered++;
+ if(ok){streak++;const b=streak>1?25*Math.min(streak-1,8):0;score+=100+b;gain(10);sfx.ok();if(streak>=3)sfx.streak();burst(PX+40,GY-40,'#ffd24a',30);fb.className='ok';fb.innerHTML='¡CORRECTO!<small>+'+(100+b)+(b?' (racha x'+streak+')':'')+' · +10 🪙</small>'}
+ else{const bl=!hurt();fb.className='no';fb.innerHTML=(i<0?'¡TIEMPO AGOTADO!':'¡INCORRECTO!')+(bl?'<small>¡Tu escudo te protegió!</small>':'')}
  anim(fb);hud();
- setTimeout(()=>{if(lives<=0)over();else st='play'},900)}
-function over(){st='over';sfx.over();const s=Math.floor(score);if(s>best){best=s;try{localStorage.setItem('odisea-record',best)}catch(e){}}
- $('os').textContent=s;$('ob').textContent=best;$('sb').textContent=best;hud();$('over').classList.remove('hide')}
+ setTimeout(()=>{if(lives<=0)over();else if(answered%6==0||answered>=preguntas.length)startBoss();else st='play'},900)}
+function over(){st='over';sfx.over();rec();$('os').textContent=Math.floor(score);$('ob').textContent=best;hud();$('over').classList.remove('hide')}
+function victory(){st='win';seq([523,659,784,1047,1319],.2);gain(100);rec();
+ const e={id:Date.now(),n:($('nm').value||'Héroe').trim()||'Héroe',t:Math.round(tm),s:Math.floor(score)};
+ const r=ranks();r.push(e);r.sort((a,b)=>a.t-b.t||b.s-a.s);try{localStorage.setItem('odisea-rank',JSON.stringify(r.slice(0,10)))}catch(x){}
+ $('wt').textContent=fmt(tm);$('ws').textContent=e.s;$('wr').innerHTML=rk(e.id);$('win').classList.remove('hide')}
+/* ---------- Espada y jefes ---------- */
+const BOSSES=[{n:'GUARDIÁN DE BRONCE',c:'#b8793a',c2:'#ffd28a',hp:5},{n:'SEÑOR DEL ABISMO',c:'#5b3d8f',c2:'#ff7ad9',hp:7},{n:'COLOSO DE LAS 12 CASAS',c:'#2f6f8f',c2:'#ffe066',hp:9}];
+function swing(){sw=14;swCd=30;sfx.jump();
+ if(boss){if(boss.x-40<PX+85)dmgBoss(2)}
+ else obs=obs.filter(o=>{const sx=o.x-dist;if(!o.t.gate&&sx<PX+80&&sx+o.t.w>PX-5){burst(sx+20,o.y-20,'#fff',14);score+=20;return false}return true})}
+function startBoss(){const d=BOSSES[Math.min(bossN,2)];bossN++;boss={n:d.n,c:d.c,c2:d.c2,x:720,hp:d.hp,max:d.hp,fb:[],hit:0,dir:-1,cd:60};obs=[];st='boss';$('banner').textContent='¡JEFE: '+d.n+'!';anim($('banner'));sfx.streak()}
+function dmgBoss(n){const b=boss;b.hp-=n;b.hit=24;sfx.ok();burst(b.x,GY-60,b.c2,20);shake=10;b.x+=50;b.dir=1;
+ if(b.hp<=0){burst(b.x,GY-60,'#ffd24a',70);gain(25);score+=500;sfx.streak();boss=null;obs=[];nextX=dist+700;inv=60;st='play';if(answered>=preguntas.length)victory();else{$('banner').textContent='¡Jefe derrotado! +25 🪙';anim($('banner'))}}}
+function updBoss(dt){const b=boss;if(inv>0)inv-=dt;if(b.hit>0)b.hit-=dt;
+ dist+=2*dt*(keys.r?1.6:keys.l?.45:1);
+ if(keys.j&&py>=GY){vy=-14;sfx.jump()}
+ py+=vy*dt;vy+=.62*dt;if(py>=GY){py=GY;vy=0}
+ b.x+=b.dir*(1.1+bossN*.3)*dt;if(b.x<PX+25)b.dir=1;if(b.x>640)b.dir=-1;
+ b.cd-=dt;if(b.cd<=0){b.cd=95-bossN*12;b.fb.push({x:b.x-40,y:Math.random()<.5?GY-14:GY-64})}
+ b.fb.forEach(f=>f.x-=(4+bossN)*dt);b.fb=b.fb.filter(f=>f.x>-20);
+ if(inv<=0)for(const f of b.fb)if(Math.abs(f.x-PX)<16&&f.y>py-56&&f.y<py+8){b.fb=b.fb.filter(z=>z!=f);hurt();if(lives<=0)return over();break}
+ if(Math.abs(b.x-PX)<50&&py>GY-135&&inv<=0){
+  if(vy>0&&py<GY-70){inv=25;dmgBoss(1);vy=-10}
+  else{hurt();if(lives<=0)return over();b.x+=90;b.dir=1}}}
+function dBoss(){
+ if(sw>0){X.strokeStyle='#fff';X.lineWidth=5;X.beginPath();X.arc(PX+8,py-28,52,-1.3,1.1);X.stroke()}
+ const b=boss;if(!b)return;const x=b.x,y=GY;
+ X.fillStyle=b.hit>0&&frame%4<2?'#fff':b.c;X.fillRect(x-32,y-36,24,36);X.fillRect(x+8,y-36,24,36);X.fillRect(x-40,y-88,80,54);
+ X.beginPath();X.arc(x-40,y-84,14,0,7);X.arc(x+40,y-84,14,0,7);X.fill();X.fillRect(x-22,y-114,44,30);
+ X.beginPath();X.moveTo(x-22,y-112);X.lineTo(x-34,y-138);X.lineTo(x-10,y-114);X.moveTo(x+22,y-112);X.lineTo(x+34,y-138);X.lineTo(x+10,y-114);X.fill();
+ X.fillStyle=b.c2;X.fillRect(x-14,y-104,9,6);X.fillRect(x+5,y-104,9,6);X.fillRect(x-14,y-70,28,6);
+ b.fb.forEach(f=>{X.fillStyle='#ff8a1c';X.beginPath();X.arc(f.x,f.y,11,0,7);X.fill();X.fillStyle='#ffe066';X.beginPath();X.arc(f.x,f.y,5,0,7);X.fill()});
+ X.fillStyle='#0009';X.fillRect(250,62,300,16);X.fillStyle=b.c2;X.fillRect(253,65,294*Math.max(0,b.hp)/b.max,10);X.fillStyle='#fff';X.font='bold 13px sans-serif';X.textAlign='center';X.fillText(b.n,400,58);X.textAlign='left'}
 
 /* ---------- Bucle e input ---------- */
 let last=0;
 function loop(ts){requestAnimationFrame(loop);const dt=Math.min(2.5,(ts-last)/16.67||1);last=ts;frame++;
- if(st=='play')update(dt);else if(st=='menu'||st=='over')dist+=1.2*dt;
+ if(keys.f&&sv.own.espada&&swCd<=0&&(st=='play'||st=='boss'))swing();swCd-=dt;sw-=dt;if(st=='play')update(dt);else if(st=='boss')updBoss(dt);else if(st=='menu'||st=='over'||st=='win')dist+=1.2*dt;if(st=='play'||st=='q'||st=='fb'||st=='boss')tm+=dt/60;if(frame%6==0)hud();
  if(st=='q'){qT-=dt/60;$('tb').style.width=Math.max(0,qT/qMax*100)+'%';if(qT<=0)answer(-1)}
  parts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.3;p.l--});parts=parts.filter(p=>p.l>0);
  draw()}
-const KM={a:'l',ArrowLeft:'l',d:'r',ArrowRight:'r',' ':'j',ArrowUp:'j',w:'j'};
+const KM={a:'l',ArrowLeft:'l',d:'r',ArrowRight:'r',' ':'j',ArrowUp:'j',w:'j',f:'f'};
 addEventListener('keydown',e=>{const k=KM[e.key]||KM[e.key.toLowerCase()];
  if(st=='q'&&/^[1-4]$/.test(e.key)&&opts[e.key-1])answer(+e.key-1);
  if(k){keys[k]=1;if(e.key==' '||e.key.startsWith('Arrow'))e.preventDefault()}});
 addEventListener('keyup',e=>{const k=KM[e.key]||KM[e.key.toLowerCase()];if(k)keys[k]=0});
-[['bl','l'],['br','r'],['bj','j']].forEach(([id,k])=>{const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=1});['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=0))});
-$('play').onclick=()=>{tone(440,.1);start()};$('again').onclick=start;
+[['bl','l'],['br','r'],['bj','j'],['bf','f']].forEach(([id,k])=>{const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=1});['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=0))});
+$('play').onclick=()=>{tone(440,.1);start()};$('again').onclick=start;$('again2').onclick=start;$('lb1').onclick=lobby;$('lb2').onclick=lobby;
+$('orc').onclick=()=>{if(st!='q'||orc<1)return;orc--;[...$('qo').children].filter((b,i)=>!opts[i].c&&!b.disabled).sort(()=>Math.random()-.5).slice(0,2).forEach(b=>{b.disabled=true;b.style.opacity=.25});$('oc').textContent=orc;if(!orc)$('orc').classList.add('hide')};
 addEventListener('contextmenu',e=>e.preventDefault());
-$('sb').textContent=best;hud();requestAnimationFrame(loop);
+try{$('nm').value=localStorage.getItem('odisea-name')||''}catch(e){}
+lobby();hud();requestAnimationFrame(loop);
 </script>
 </body>
 </html>
+
